@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de antena TDT</title>
+<style>
+:root{
+  --fondo:#fffdf7; --tinta:#26323d; --suave:#5d6b78; --borde:#e6dfcf;
+  --antena:#f4511e; --amplificador:#8e24aa; --cable:#1e88e5; --repartidor:#00897b;
+  --derivador:#43a047; --toma:#f9a825; --atenuador:#795548; --carga:#607d8b;
+  --verde:#2e7d32; --verdeF:#dcf5dd; --ambar:#a35f00; --ambarF:#fff1c4; --rojo:#c62828; --rojoF:#ffdede;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--tinta);font-size:16px;line-height:1.35}
+header{background:linear-gradient(100deg,#ff7043,#ffb300 22%,#66bb6a 44%,#26a69a 62%,#42a5f5 80%,#ab47bc);color:#fff;padding:10px 14px 12px}
+header h1{margin:0;font-size:1.25rem;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+header .sub{font-size:.85rem;opacity:.95;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.barra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.barra select{flex:1 1 200px;font-size:1rem;padding:7px;border-radius:9px;border:0}
+.barra button{background:rgba(255,255,255,.92);color:var(--tinta)}
+nav{display:flex;overflow-x:auto;background:#fff;border-bottom:2px solid var(--borde);position:sticky;top:0;z-index:5}
+nav button{flex:1 0 auto;border:0;background:none;padding:12px 12px 9px;font-size:1rem;border-bottom:4px solid transparent;cursor:pointer;color:var(--suave);border-radius:0}
+nav button.activa{color:var(--tinta);font-weight:700;border-bottom-color:var(--c)}
+main{padding:12px;max-width:1100px;margin:0 auto}
+button{font:inherit;font-size:.95rem;border:1px solid #cfd8dc;background:#fff;border-radius:9px;padding:7px 11px;cursor:pointer;color:var(--tinta)}
+button:hover{filter:brightness(.96)}
+button.prin{background:#1e88e5;color:#fff;border-color:#1e88e5;font-weight:700}
+button.verde{background:#43a047;color:#fff;border-color:#43a047;font-weight:700}
+button.mini{padding:4px 8px;font-size:.82rem}
+.caja{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.caja h2{margin:0 0 8px;font-size:1.08rem}
+.caja h3{margin:12px 0 6px;font-size:1rem}
+.rejilla{display:flex;flex-wrap:wrap;gap:8px}
+.campo{display:flex;flex-direction:column;font-size:.78rem;color:var(--suave);gap:2px;flex:1 1 120px;min-width:100px}
+.campo.ancho{flex-basis:220px}
+.campo.corto{flex:0 1 96px;min-width:80px}
+.campo input,.campo select,.campo textarea{font:inherit;font-size:1rem;padding:7px;border:1px solid #cfd8dc;border-radius:8px;width:100%;background:#fff;color:var(--tinta)}
+textarea{min-height:70px}
+.nota{font-size:.84rem;color:var(--suave)}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:700;font-size:.86rem;white-space:nowrap}
+.e-verde{background:var(--verdeF);color:var(--verde)}
+.e-ambar{background:var(--ambarF);color:var(--ambar)}
+.e-rojo{background:var(--rojoF);color:var(--rojo)}
+.e-gris{background:#eceff1;color:#546e7a}
+.t-antena{--c:var(--antena);--cf:#ffe8df}
+.t-amplificador{--c:var(--amplificador);--cf:#f5e3fa}
+.t-cable{--c:var(--cable);--cf:#e1effd}
+.t-repartidor{--c:var(--repartidor);--cf:#d9f3ef}
+.t-derivador{--c:var(--derivador);--cf:#e2f4e3}
+.t-toma{--c:var(--toma);--cf:#fff3cf}
+.t-atenuador{--c:var(--atenuador);--cf:#f1e8e4}
+.t-carga{--c:var(--carga);--cf:#eceff1}
+.nodo{border:2px solid var(--c);background:#fff;border-radius:13px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.nodo>.cab{background:var(--cf);border-radius:11px 11px 0 0;padding:6px 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nodo .ico{font-size:1.3rem}
+.nodo .tipo{font-size:.72rem;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.03em}
+.nodo input.nom{flex:1 1 150px;font:inherit;font-weight:700;border:1px dashed transparent;background:transparent;padding:4px;border-radius:6px;min-width:0}
+.nodo input.nom:focus,.nodo input.nom:hover{border-color:var(--c);background:#fff}
+.nodo .params{display:flex;flex-wrap:wrap;gap:8px;padding:8px}
+.nodo .niv{padding:0 8px 8px;font-size:.88rem;color:var(--suave)}
+.nodo .acciones{display:flex;gap:4px;margin-left:auto}
+.conector{height:16px;border-left:3px solid #b0bec5;margin-left:24px}
+.ramas{padding:2px 8px 8px}
+.rama{border-left:4px solid var(--c);padding:4px 0 4px 10px;margin:8px 0 8px 6px}
+.rama>.etq{font-size:.8rem;font-weight:700;color:var(--c);margin-bottom:4px}
+button.anadir{border:2px dashed #90a4ae;background:#fafafa;color:#455a64;width:100%;max-width:330px;padding:9px}
+.salida-amp{display:flex;gap:6px;flex:1 1 100%;flex-wrap:wrap}
+.svgcaja{overflow:auto;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:6px;-webkit-overflow-scrolling:touch}
+.svgcaja svg{display:block}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border-bottom:1px solid #eee;padding:6px 5px;text-align:left;vertical-align:middle}
+th{font-size:.78rem;color:var(--suave);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tabla-scroll{overflow-x:auto}
+.medir input{width:74px;font-size:1rem;padding:6px;border:1px solid #cfd8dc;border-radius:7px;text-align:right}
+.aviso{padding:8px 10px;border-radius:10px;margin:6px 0;font-size:.92rem}
+.aviso.rojo{background:var(--rojoF);border-left:5px solid var(--rojo)}
+.aviso.ambar{background:var(--ambarF);border-left:5px solid #f9a825}
+.aviso.verde{background:var(--verdeF);border-left:5px solid var(--verde)}
+.aviso.azul{background:#e3f2fd;border-left:5px solid #1e88e5}
+.paso{border:2px solid #ef5350;border-radius:12px;padding:10px;margin:10px 0;background:#fff8f8}
+.paso h3{margin:0 0 6px;color:#c62828}
+.paso ul{margin:4px 0 4px 18px;padding:0}
+.hoja{background:#fff;border:1px solid var(--borde);border-radius:6px;padding:18px;max-width:820px;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.hoja h1{font-size:1.3rem;margin:0 0 2px}
+.hoja .franja{height:6px;border-radius:3px;background:linear-gradient(90deg,#ff7043,#ffb300,#66bb6a,#26a69a,#42a5f5,#ab47bc);margin:6px 0 12px}
+.hoja h2{font-size:1.02rem;margin:16px 0 6px;color:#1565c0}
+.hoja .datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px 16px;font-size:.92rem}
+.hoja .firma{display:flex;gap:30px;margin-top:30px}
+.hoja .firma div{flex:1;border-top:1px solid #90a4ae;padding-top:4px;font-size:.85rem;color:var(--suave)}
+.hoja svg{max-width:100%;height:auto}
+#hoja-impresion{display:none}
+#menu{position:fixed;inset:0;background:rgba(30,40,50,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#menu.abierto{display:flex}
+#menu .panel{background:#fff;border-radius:16px 16px 0 0;padding:14px;width:100%;max-width:520px;max-height:80vh;overflow:auto}
+#menu .opc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+#menu .opc button{border:2px solid var(--c);background:var(--cf);text-align:left;padding:10px;font-weight:700}
+#menu .opc button small{display:block;font-weight:400;color:var(--suave);font-size:.78rem}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+@media (max-width:600px){
+  main{padding:8px}
+  .caja{padding:10px}
+  .ramas{padding:2px 2px 8px}
+  .rama{padding-left:6px;margin-left:2px}
+  th,td{padding:5px 3px}
+  .medir input{width:56px;padding:6px 4px}
+  td .nota{font-size:.72rem}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  body>*:not(#hoja-impresion){display:none!important}
+  #hoja-impresion{display:block!important}
+  #hoja-impresion .hoja{border:0;box-shadow:none;padding:0;max-width:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table,svg,.paso{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>📡 Calculadora de antena TDT</h1>
+  <div class="sub">Dibuja la instalación, calcula la señal de cada toma y busca la avería · Normativa ICT (RD 346/2011)</div>
+  <div class="barra">
+    <select id="selInst" aria-label="Instalación"></select>
+    <button data-accion="nueva">➕ Nueva</button>
+    <button data-accion="duplicar">📄 Duplicar</button>
+    <button data-accion="borrarInst">🗑️ Borrar</button>
+    <button data-accion="ejemplos">🧪 Ejemplos</button>
+  </div>
+</header>
+<nav id="pestanas">
+  <button data-pestana="esquema" style="--c:#1e88e5">🧱 Esquema</button>
+  <button data-pestana="diagnostico" style="--c:#e53935">🩺 Diagnóstico</button>
+  <button data-pestana="biblioteca" style="--c:#00897b">📚 Pérdidas</button>
+  <button data-pestana="informe" style="--c:#8e24aa">🖨️ Informe</button>
+  <button data-pestana="ayuda" style="--c:#f9a825">❓ Normativa</button>
+</nav>
+<main id="vista"></main>
+<div id="menu"><div class="panel" id="menuPanel"></div></div>
+<div id="hoja-impresion"></div>
+
+<script>
+// ===== MOTOR INICIO =====
+// Cálculo puro (sin pantalla). pruebas.js lo extrae entre estas dos marcas: no las borres.
+const NORMA = {
+  min: 47, max: 70,            // nivel COFDM-TV (TDT) en toma de usuario, dBµV
+  merMin: 21, merAconsejado: 22, // MER COFDM-TV en toma, dB
+  cnMin: 25,                   // C/N COFDM-TV, dB
+  maxSalidaDigital: 113,       // nivel máximo de salida en cabecera, señal digital (apartado 4.3)
+  fuente: 'Real Decreto 346/2011, de 11 de marzo (Reglamento de ICT), Anexo I, apartado 4.5 «Niveles de calidad para los servicios de radiodifusión sonora y de televisión». Texto consolidado del BOE (BOE-A-2011-5834), redacción en vigor desde el 27-3-2025.',
+  url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2011-5834'
+};
+
+function num(v, def) {
+  if (v === null || v === undefined) return def;
+  const n = parseFloat(String(v).replace(',', '.').replace('−', '-'));
+  return Number.isFinite(n) ? n : def;
+}
+function fmt(v, d = 1) {
+  if (!Number.isFinite(v)) return '—';
+  let s = v.toFixed(d);
+  if (/^-0(\.0*)?$/.test(s)) s = s.slice(1); // nada de «−0,0»
+  return s.replace('.', ',').replace('-', '−');
+}
+// Interpolación lineal por tramos (y extrapolación con el tramo más cercano).
+function interp(xs, ys, x) {
+  let i = 0;
+  while (i < xs.length - 2 && x > xs[i + 1]) i++;
+  const y0 = num(ys[i], 0), y1 = num(ys[i + 1], 0);
+  const t = (x - xs[i]) / (xs[i + 1] - xs[i]);
+  return y0 + t * (y1 - y0);
+}
+
+function bibliotecaTipica() {
+  return {
+    frecuencias: [470, 694, 862],
+    cables: {
+      t100: { nombre: 'Coaxial normal T100 / RG-6 (6,9 mm)', corto: 'T100', db: [0.13, 0.16, 0.18] },
+      rg59: { nombre: 'Coaxial fino o viejo RG-59 (5 mm)', corto: 'RG-59', db: [0.20, 0.25, 0.28] },
+      t200: { nombre: 'Coaxial grueso RG-11 (10 mm)', corto: 'RG-11', db: [0.08, 0.10, 0.11] }
+    },
+    repartidor: { 2: 4.0, 3: 6.5, 4: 8.0 },
+    derivador: { 1: { paso: 1.5, deriv: 15 }, 2: { paso: 2.0, deriv: 16 }, 4: { paso: 3.0, deriv: 18 } },
+    tomaPaso: { paso: 1.5, deriv: 14 },
+    tomaFinal: 1.0,
+    margenAviso: 3,     // dB junto a los límites que se pintan en ámbar
+    toleranciaDiag: 3   // dB de error aceptado entre lo medido y lo calculado
+  };
+}
+
+function atenCable(bib, tipo, f) {
+  const c = bib.cables[tipo] || Object.values(bib.cables)[0];
+  return interp(bib.frecuencias, c.db, f);
+}
+
+function nSalidas(n) {
+  switch (n.tipo) {
+    case 'antena': case 'cable': case 'atenuador': return 1;
+    case 'amplificador': return n.p.salidas.length;
+    case 'repartidor': return num(n.p.n, 2);
+    case 'derivador': return 1 + num(n.p.n, 2);
+    case 'toma': return n.p.clase === 'paso' ? 1 : 0;
+    default: return 0;
+  }
+}
+function nombreSalida(n, k) {
+  switch (n.tipo) {
+    case 'amplificador': return (n.p.salidas[k] && n.p.salidas[k].nombre) || ('salida ' + (k + 1));
+    case 'repartidor': return 'salida ' + (k + 1);
+    case 'derivador': return k === 0 ? 'salida de paso' : 'derivación ' + k;
+    case 'toma': return 'salida de paso';
+    default: return 'salida';
+  }
+}
+// Pérdida en dB (positiva = pierde; negativa = gana) de la entrada del elemento a su salida k.
+function perdida(n, k, f, bib) {
+  switch (n.tipo) {
+    case 'antena': return 0;
+    case 'cable': return num(n.p.metros, 0) * atenCable(bib, n.p.tipo, f);
+    case 'atenuador': return num(n.p.db, 0);
+    case 'amplificador': return -(num(n.p.salidas[k].ganancia, 0) - num(n.p.regulador, 0));
+    case 'repartidor': return num(n.p.perdida, num(bib.repartidor[num(n.p.n, 2)], 0));
+    case 'derivador': {
+      const t = bib.derivador[num(n.p.n, 2)] || { paso: 0, deriv: 0 };
+      return k === 0 ? num(n.p.paso, num(t.paso, 0)) : num(n.p.deriv, num(t.deriv, 0));
+    }
+    case 'toma': return num(n.p.paso, num(bib.tomaPaso.paso, 0));
+  }
+  return 0;
+}
+// Pérdida de la toma hasta el conector de la tele.
+function perdidaToma(n, f, bib) {
+  return n.p.clase === 'paso'
+    ? num(n.p.deriv, num(bib.tomaPaso.deriv, 0))
+    : num(n.p.perdida, num(bib.tomaFinal, 0));
+}
+function estadoNivel(v, bib) {
+  const m = num(bib.margenAviso, 3);
+  if (v < NORMA.min || v > NORMA.max) return 'rojo';
+  if (v < NORMA.min + m || v > NORMA.max - m) return 'ambar';
+  return 'verde';
+}
+const ORDEN_ESTADO = { verde: 0, ambar: 1, rojo: 2 };
+function peorEstado(lista) { return lista.reduce((a, b) => ORDEN_ESTADO[b] > ORDEN_ESTADO[a] ? b : a, 'verde'); }
+
+function recorrer(n, fn, padre = null, k = 0, prof = 0) {
+  if (!n) return;
+  fn(n, padre, k, prof);
+  n.hijos.forEach((h, i) => recorrer(h, fn, n, i, prof + 1));
+}
+function buscarNodo(raiz, id) {
+  let r = null;
+  recorrer(raiz, (n, padre, k) => { if (n.id === id) r = { n, padre, k }; });
+  return r;
+}
+
+// Nivel en cada punto. «punto» es lo que se mide: en la antena, su salida;
+// en una toma, el conector de la tele; en el resto, la ENTRADA del elemento.
+function calcular(inst, bib) {
+  const F = inst.frec.map(f => num(f, 0));
+  const res = { F, nodos: {}, tomas: [], avisos: [] };
+  const rec = (n, entrada) => {
+    const r = { entrada, punto: entrada, salidas: [] };
+    res.nodos[n.id] = r;
+    let base = entrada;
+    if (n.tipo === 'antena') { base = F.map((f, i) => num(n.p.nivel[i], 0)); r.punto = base; }
+    const ns = nSalidas(n);
+    for (let k = 0; k < ns; k++) r.salidas.push(F.map((f, i) => base[i] - perdida(n, k, f, bib)));
+    if (n.tipo === 'toma') {
+      r.punto = F.map((f, i) => entrada[i] - perdidaToma(n, f, bib));
+      const est = r.punto.map(v => estadoNivel(v, bib));
+      res.tomas.push({ id: n.id, nombre: n.nombre, niveles: r.punto, estados: est, estado: peorEstado(est) });
+    }
+    if (n.tipo === 'amplificador') {
+      const mx = num(n.p.maxSalida, NORMA.maxSalidaDigital);
+      r.salidas.forEach((s, k) => {
+        const v = Math.max(...s);
+        if (v > mx) res.avisos.push({ tipo: 'saturacion', id: n.id,
+          texto: `«${n.nombre}», ${nombreSalida(n, k)}: sale con ${fmt(v)} dBµV y su máximo es ${fmt(mx)} dBµV. Baja la ganancia.` });
+      });
+    }
+    for (let k = 0; k < ns; k++) {
+      const h = n.hijos[k];
+      if (h) rec(h, r.salidas[k]);
+      else if (['amplificador', 'repartidor', 'derivador', 'toma'].includes(n.tipo))
+        res.avisos.push({ tipo: 'libre', id: n.id, texto: `«${n.nombre}», ${nombreSalida(n, k)}: está libre. Ponle una carga de 75 Ω.` });
+    }
+  };
+  rec(inst.raiz, null);
+  return res;
+}
+
+// ---------- Diagnóstico ----------
+function puntosSubarbol(n, out = []) {
+  if (!n) return out;
+  out.push(n.id);
+  n.hijos.forEach(h => puntosSubarbol(h, out));
+  return out;
+}
+// Cada hipótesis: «hay X dB de pérdida de más en este sitio». Dice a qué puntos afecta y con qué forma por frecuencia.
+function hipotesis(inst, bib, F) {
+  const L = [];
+  recorrer(inst.raiz, n => {
+    if (n.tipo === 'carga') return;
+    const sub = puntosSubarbol(n);
+    const afecta = n.tipo === 'antena' ? sub : (n.tipo === 'toma' ? [n.id] : sub.slice(1));
+    const plano = F.map(() => 1);
+    L.push({ id: n.id, nodo: n, modo: 'pieza', afecta, forma: plano });
+    if (n.tipo === 'cable') {
+      const p0 = perdida(n, 0, F[0], bib);
+      if (p0 > 0) L.push({ id: n.id, nodo: n, modo: 'cableFrec', afecta, forma: F.map(f => perdida(n, 0, f, bib) / p0) });
+    }
+    const ns = nSalidas(n);
+    if (ns >= 2 || n.tipo === 'toma') {
+      for (let k = 0; k < ns; k++) if (n.hijos[k]) L.push({ id: n.id, nodo: n, modo: 'salida', k, afecta: puntosSubarbol(n.hijos[k]), forma: plano });
+    }
+  });
+  L.forEach(h => { h.afectaSet = new Set(h.afecta); });
+  return L;
+}
+// Mínimos cuadrados conjuntos: qué pérdida extra x de cada hipótesis explica mejor lo medido.
+function ajustar(hs, datos) {
+  const m = hs.length;
+  const A = datos.map(d => hs.map(h => h.afectaSet.has(d.id) ? h.forma[d.i] : 0));
+  const M = [];
+  for (let a = 0; a < m; a++) {
+    M.push([]);
+    for (let b = 0; b < m; b++) M[a].push(datos.reduce((s, d, j) => s + A[j][a] * A[j][b], 0));
+    M[a].push(-datos.reduce((s, d, j) => s + A[j][a] * d.r, 0));
+  }
+  for (let c = 0; c < m; c++) {
+    let p = c;
+    for (let r = c + 1; r < m; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) < 1e-9) return null; // no se puede distinguir de otra ya elegida, o no toca ningún punto medido
+    [M[c], M[p]] = [M[p], M[c]];
+    for (let r = 0; r < m; r++) if (r !== c) {
+      const f = M[r][c] / M[c][c];
+      for (let k = c; k <= m; k++) M[r][k] -= f * M[c][k];
+    }
+  }
+  const x = M.map((fila, c) => fila[m] / fila[c]);
+  const resto = datos.map((d, j) => d.r + A[j].reduce((s, a, c) => s + a * x[c], 0));
+  return { x, resto, coste: resto.reduce((s, v) => s + v * v, 0) };
+}
+function textoHipotesis(h, x, F) {
+  const n = h.nodo, nom = '«' + n.nombre + '»';
+  if (x < 0) return `Llega ${fmt(-x)} dB MÁS de lo calculado desde ${nom}: revisa sus datos (ganancia, pérdida o nivel de antena).`;
+  const dB = fmt(x) + ' dB';
+  if (h.modo === 'salida') {
+    const s = nombreSalida(n, h.k);
+    if (n.tipo === 'amplificador') return `La ${s} del amplificador ${nom} da poco (unos ${dB} menos).`;
+    if (n.tipo === 'toma') return `Lo que sigue a la salida de paso de la toma ${nom} pierde ${dB} de más (conector o cable de esa salida).`;
+    return `La ${s} de ${nom} está mala, o su conector (malla deshilachada, corto): pierde ${dB} de más.`;
+  }
+  switch (n.tipo) {
+    case 'antena': return `Llega poca señal de la antena ${nom} (${dB} menos): antena desorientada o rota, o el conector de la antena.`;
+    case 'amplificador': return `Amplificador ${nom} débil o averiado: gana unos ${dB} menos de lo que debería.`;
+    case 'cable':
+      if (h.modo === 'cableFrec') return `Cable ${nom} dañado (aplastado, mojado o envejecido): pierde ${dB} de más a ${F[0]} MHz y más aún en los canales altos.`;
+      return `Cable ${nom} o sus conectores: pierde ${dB} de más por igual en todos los canales (conector flojo, malla deshilachada, empalme, corto parcial).`;
+    case 'repartidor': return `Repartidor ${nom} malo: pierde ${dB} de más en todas sus salidas.`;
+    case 'derivador': return `Derivador ${nom} malo: pierde ${dB} de más.`;
+    case 'atenuador': return `${nom} pierde ${dB} más de lo previsto.`;
+    case 'toma': return `Toma ${nom} o el latiguillo de la tele: pierde ${dB} de más.`;
+  }
+  return `${nom}: ${dB} de más.`;
+}
+function diagnosticar(inst, bib) {
+  const res = calcular(inst, bib), F = res.F;
+  const tol = num(bib.toleranciaDiag, 3);
+  const datos = [];
+  const medidas = inst.medidas || {};
+  for (const id of Object.keys(medidas)) {
+    const r = res.nodos[id];
+    if (!r || !r.punto) continue;
+    F.forEach((f, i) => {
+      const v = num(medidas[id].v && medidas[id].v[i], NaN);
+      if (Number.isFinite(v)) datos.push({ id, i, medido: v, calculado: r.punto[i], r: v - r.punto[i] });
+    });
+  }
+  if (!datos.length) return { estado: 'sin-datos', datos, pasos: [], tol, F };
+  const hs = hipotesis(inst, bib, F);
+  const clave = h => datos.map(d => h.afectaSet.has(d.id) ? 1 : 0).join('');
+  const elegidas = [], grupos = [];
+  let actual = { x: [], resto: datos.map(d => d.r), coste: datos.reduce((s, d) => s + d.r * d.r, 0) };
+  for (let ronda = 0; ronda < 3; ronda++) {
+    if (Math.max(...actual.resto.map(Math.abs)) <= tol) break;
+    const cands = [];
+    for (const h of hs) {
+      if (elegidas.includes(h)) continue;
+      const aj = ajustar([...elegidas, h], datos);
+      if (aj) cands.push({ h, aj });
+    }
+    if (!cands.length) break;
+    cands.sort((a, b) => a.aj.coste - b.aj.coste);
+    const mejor = cands[0];
+    const xh = mejor.aj.x[mejor.aj.x.length - 1];
+    if (actual.coste - mejor.aj.coste < tol * tol || Math.abs(xh) < 2) break;
+    const lim = 0.05 + 0.01 * mejor.aj.coste;
+    const eq = cands.filter(c => c.aj.coste - mejor.aj.coste <= lim && clave(c.h) === clave(mejor.h)).map(c => c.h);
+    eq.sort((a, b) => hs.indexOf(a) - hs.indexOf(b));
+    elegidas.push(mejor.h); grupos.push(eq); actual = mejor.aj;
+  }
+  datos.forEach((d, j) => { d.resto = actual.resto[j]; });
+  const maxResto = Math.max(...actual.resto.map(Math.abs));
+  const pasos = grupos.map((g, idx) => {
+    const x = actual.x[idx], h0 = elegidas[idx];
+    return {
+      x, xF: F.map((f, i) => x * h0.forma[i]),
+      piezas: g.map(h => ({ id: h.id, nombre: h.nodo.nombre, tipo: h.nodo.tipo, modo: h.modo, k: h.k, texto: textoHipotesis(h, x, F) }))
+    };
+  });
+  let estado;
+  if (!pasos.length) estado = maxResto <= tol ? 'ok' : 'disperso';
+  else estado = maxResto <= tol ? 'averia' : 'averia-parcial';
+  return { estado, datos, pasos, tol, F, maxResto };
+}
+
+// ---------- Ejemplos (el caso real de la clienta, 11-dic-2026) ----------
+let _contador = 0;
+function nid() { _contador++; return 'n' + _contador + Math.random().toString(36).slice(2, 7); }
+function N(tipo, nombre, p, hijos) { return { id: nid(), tipo, nombre, p: p || {}, hijos: hijos || [] }; }
+function tomaFinal(nombre) { return N('toma', nombre, { clase: 'final', perdida: '', paso: '', deriv: '' }, []); }
+
+function ejemploClientaAntiguo() {
+  const t1 = tomaFinal('Toma 1 · cuarto de la caja'), t2 = tomaFinal('Toma 2'), t3 = tomaFinal('Toma 3');
+  const amp = N('amplificador', 'Alcad AI-200 (2 salidas)', { salidas: [{ nombre: 'Salida 1', ganancia: 16 }, { nombre: 'Salida 2', ganancia: 16 }], regulador: 0, maxSalida: 113 }, [
+    N('cable', 'Cable a la toma 1', { metros: 3, tipo: 't100' }, [t1]),
+    N('repartidor', 'Repartidor 2 salidas (5-2450 MHz)', { n: 2, perdida: '' }, [
+      N('cable', 'Cable a la toma 2', { metros: 10, tipo: 't100' }, [t2]),
+      N('cable', 'Cable a la toma 3', { metros: 15, tipo: 't100' }, [t3])
+    ])
+  ]);
+  const raiz = N('antena', 'Antena UHF del tejado', { nivel: [52, 50] }, [
+    N('cable', 'Bajada de antena', { metros: 12, tipo: 't100' }, [amp])
+  ]);
+  const medidas = {};
+  medidas[amp.id] = { v: [50.4, 48.1], mer: '' };
+  medidas[t1.id] = { v: [49.1, 46.6], mer: '' };
+  medidas[t2.id] = { v: [44.1, 41.5], mer: '' };
+  medidas[t3.id] = { v: [37.5, 34.7], mer: '' };
+  return {
+    id: nid(), nombre: 'Clienta · montaje antiguo (AI-200)', cliente: 'Clienta · casa de 2 plantas', direccion: '',
+    fecha: '2026-12-11', frec: [470, 694], raiz, medidas,
+    notas: 'Montaje antiguo: el AI-200 y el repartidor están en la misma caja (CD), la del registro. Los metros, la ganancia del AI-200 y el nivel de la antena son ESTIMADOS. Las medidas son de EJEMPLO para enseñar el diagnóstico: con la antena directa a la tele se veía bien, el amplificador no amplificaba y una salida del repartidor tenía la malla deshilachada. Aviso: en el registro hay un empalme de 230 V al aire; hay que taparlo o aislarlo.'
+  };
+}
+function ejemploClientaNuevo() {
+  const raiz = N('antena', 'Antena UHF del tejado', { nivel: [52, 50] }, [
+    N('cable', 'Bajada de antena', { metros: 12, tipo: 't100' }, [
+      N('amplificador', 'Televés 552220 (2+TV, filtro 5G)', { salidas: [{ nombre: 'Salida 1', ganancia: 20 }, { nombre: 'Salida 2', ganancia: 20 }, { nombre: 'Salida TV', ganancia: 12 }], regulador: 6, maxSalida: 113 }, [
+        N('cable', 'Cable a la toma 2', { metros: 10, tipo: 't100' }, [tomaFinal('Toma 2')]),
+        N('cable', 'Cable a la toma 3', { metros: 15, tipo: 't100' }, [tomaFinal('Toma 3')]),
+        N('cable', 'Cable a la toma 1', { metros: 3, tipo: 't100' }, [tomaFinal('Toma 1 · cuarto de la caja')])
+      ])
+    ])
+  ]);
+  return {
+    id: nid(), nombre: 'Clienta · montaje nuevo (Televés 552220)', cliente: 'Clienta · casa de 2 plantas', direccion: '',
+    fecha: '2026-12-23', frec: [470, 694], raiz, medidas: {},
+    notas: 'El Televés 552220 sustituye al AI-200 y al repartidor. La tele del cuarto de la caja va a la salida TV (12 dB) y las otras dos tomas a las salidas de 20 dB. Instalarlo con la ganancia al mínimo y subirla poco a poco: aquí el regulador quita 6 dB. Las salidas libres llevan carga de 75 Ω con rosca F. Los metros y el nivel de la antena son ESTIMADOS.'
+  };
+}
+// ===== MOTOR FIN =====
+
+// ======================= PANTALLA =======================
+const CLAVE = 'calculadoraAntenaTDT.v1';
+const TIPOS = {
+  antena:       { ico: '📡', nombre: 'Antena', desc: 'Señal que baja del tejado' },
+  amplificador: { ico: '⚡', nombre: 'Amplificador / centralita', desc: 'Gana dB; 1 a 4 salidas' },
+  cable:        { ico: '〰️', nombre: 'Cable', desc: 'Metros y tipo de coaxial' },
+  repartidor:   { ico: '🔀', nombre: 'Repartidor', desc: '2, 3 o 4 salidas iguales' },
+  derivador:    { ico: '🌿', nombre: 'Derivador', desc: 'Paso + derivaciones' },
+  toma:         { ico: '📺', nombre: 'Toma', desc: 'Final o de paso' },
+  atenuador:    { ico: '🔻', nombre: 'Atenuador / empalme', desc: 'Pérdida fija en dB' },
+  carga:        { ico: '⛔', nombre: 'Carga 75 Ω', desc: 'Cierra una salida libre' }
+};
+const FONDOS = { antena: '#ffe8df', amplificador: '#f5e3fa', cable: '#e1effd', repartidor: '#d9f3ef', derivador: '#e2f4e3', toma: '#fff3cf', atenuador: '#f1e8e4', carga: '#eceff1' };
+const BORDES = { antena: '#f4511e', amplificador: '#8e24aa', cable: '#1e88e5', repartidor: '#00897b', derivador: '#43a047', toma: '#f9a825', atenuador: '#795548', carga: '#607d8b' };
+
+let E; // estado guardado
+let pestana = 'esquema';
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function hoy() { const d = new Date(); return d.toISOString().slice(0, 10); }
+function clonar(o) { return JSON.parse(JSON.stringify(o)); }
+
+function instalacionVacia() {
+  return { id: nid(), nombre: 'Instalación nueva', cliente: '', direccion: '', fecha: hoy(), frec: [470, 694],
+    raiz: N('antena', 'Antena', { nivel: [60, 58] }, [null]), medidas: {}, notas: '' };
+}
+function cargar() {
+  let e = null;
+  try { e = JSON.parse(localStorage.getItem(CLAVE)); } catch (er) { e = null; }
+  if (!e || !Array.isArray(e.instalaciones) || !e.instalaciones.length) {
+    const a = ejemploClientaAntiguo(), b = ejemploClientaNuevo();
+    e = { instalaciones: [a, b], actual: a.id, bib: bibliotecaTipica(), instalador: '' };
+  }
+  const t = bibliotecaTipica();
+  e.bib = Object.assign(t, e.bib || {});
+  if (!e.instalaciones.some(i => i.id === e.actual)) e.actual = e.instalaciones[0].id;
+  return e;
+}
+let temporizador = null;
+function guardar() {
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (er) {} }, 250);
+}
+function inst() { return E.instalaciones.find(i => i.id === E.actual); }
+
+function nuevoNodo(tipo) {
+  const b = E.bib;
+  switch (tipo) {
+    case 'amplificador': return N(tipo, 'Amplificador', { salidas: [{ nombre: 'Salida 1', ganancia: 20 }], regulador: 0, maxSalida: 113 }, [null]);
+    case 'cable': return N(tipo, 'Cable', { metros: 10, tipo: Object.keys(b.cables)[0] }, [null]);
+    case 'repartidor': return N(tipo, 'Repartidor', { n: 2, perdida: '' }, [null, null]);
+    case 'derivador': return N(tipo, 'Derivador', { n: 2, paso: '', deriv: '' }, [null, null, null]);
+    case 'toma': { let c = 0; recorrer(inst().raiz, n => { if (n.tipo === 'toma') c++; }); return N(tipo, 'Toma ' + (c + 1), { clase: 'final', perdida: '', paso: '', deriv: '' }, []); }
+    case 'atenuador': return N(tipo, 'Atenuador / empalme', { db: 3 }, [null]);
+    case 'carga': return N(tipo, 'Carga 75 Ω', {}, []);
+  }
+}
+
+// --------- Textos cortos ---------
+function niveles2(v) { return v ? v.map(x => fmt(x)).join(' / ') : '—'; }
+function descNodo(n) {
+  const b = E.bib, F = inst().frec;
+  switch (n.tipo) {
+    case 'antena': return `Da ${fmt(num(n.p.nivel[0], 0))} / ${fmt(num(n.p.nivel[1], 0))} dBµV`;
+    case 'amplificador': return 'Gan. ' + n.p.salidas.map(s => fmt(num(s.ganancia, 0) - num(n.p.regulador, 0), 0)).join('/') + ' dB';
+    case 'cable': return `${fmt(num(n.p.metros, 0), 0)} m · ${(b.cables[n.p.tipo] || Object.values(b.cables)[0]).corto}`;
+    case 'repartidor': return `${num(n.p.n, 2)} salidas · −${fmt(perdida(n, 0, F[0], b))} dB`;
+    case 'derivador': return `${num(n.p.n, 2)} der. · paso −${fmt(perdida(n, 0, F[0], b))} · der −${fmt(perdida(n, 1, F[0], b))}`;
+    case 'toma': return n.p.clase === 'paso' ? `De paso · −${fmt(perdidaToma(n, F[0], b))} dB` : `Final · −${fmt(perdidaToma(n, F[0], b))} dB`;
+    case 'atenuador': return `−${fmt(num(n.p.db, 0))} dB`;
+    case 'carga': return 'Cierra la salida';
+  }
+  return '';
+}
+function etiquetaSalida(n, k) {
+  const F = inst().frec, p = perdida(n, k, num(F[0], 470), E.bib);
+  const s = p <= 0 ? '+' + fmt(-p) : '−' + fmt(p);
+  return `${nombreSalida(n, k)} · ${s} dB`;
+}
+
+// --------- Dibujo SVG del esquema ---------
+function svgEsquema(ins, res, marcados) {
+  marcados = marcados || new Set();
+  const W = 156, H = 62, UX = 170, DY = 92, PAD = 10;
+  const F = res.F;
+  const ancho = n => {
+    if (!n) return 0.75;
+    if (!n.hijos.length) return 1;
+    return Math.max(1, n.hijos.reduce((s, h) => s + ancho(h), 0));
+  };
+  const cajas = [], lineas = [];
+  let maxProf = 0;
+  const colocar = (n, x0, prof, padre, k) => {
+    const w = ancho(n), cx = x0 + w * UX / 2, y = PAD + prof * DY;
+    maxProf = Math.max(maxProf, prof);
+    if (padre) lineas.push({ px: padre.cx, py: padre.y + (padre.n ? H : 30), cx, y, padre: padre.n, k });
+    const yo = { n, cx, y };
+    cajas.push(Object.assign({ padreNodo: padre && padre.n }, yo));
+    if (n) {
+      const suma = n.hijos.reduce((s, h) => s + ancho(h), 0);
+      let x = x0 + (w - suma) * UX / 2;
+      n.hijos.forEach((h, i) => { colocar(h, x, prof + 1, yo, i); x += ancho(h) * UX; });
+    }
+  };
+  colocar(ins.raiz, PAD, 0, null, 0);
+  const AW = ancho(ins.raiz) * UX + PAD * 2, AH = PAD * 2 + maxProf * DY + H;
+  const t = [];
+  t.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${AW}" height="${AH}" viewBox="0 0 ${AW} ${AH}" font-family="system-ui,Segoe UI,Roboto,sans-serif">`);
+  for (const l of lineas) {
+    const my = l.py + (l.y - l.py) / 2;
+    t.push(`<path d="M${l.px},${l.py} V${my} H${l.cx} V${l.y}" fill="none" stroke="#90a4ae" stroke-width="2.5"/>`);
+    if (l.padre && (nSalidas(l.padre) >= 2 || l.padre.tipo === 'toma')) {
+      const p = perdida(l.padre, l.k, F[0], E.bib);
+      const s = p <= 0 ? '+' + fmt(-p) : '−' + fmt(p);
+      t.push(`<text x="${l.cx + 4}" y="${l.y - 6}" font-size="10.5" fill="#455a64">${esc(s)} dB</text>`);
+    }
+  }
+  for (const c of cajas) {
+    const x = c.cx - W / 2;
+    if (!c.n) {
+      t.push(`<rect x="${c.cx - 46}" y="${c.y}" width="92" height="30" rx="8" fill="#fafafa" stroke="#b0bec5" stroke-dasharray="5 4"/>`);
+      t.push(`<text x="${c.cx}" y="${c.y + 19}" font-size="11" text-anchor="middle" fill="#78909c">libre</text>`);
+      continue;
+    }
+    const n = c.n, r = res.nodos[n.id];
+    const marc = marcados.has(n.id);
+    t.push(`<rect x="${x}" y="${c.y}" width="${W}" height="${H}" rx="11" fill="${FONDOS[n.tipo]}" stroke="${marc ? '#e53935' : BORDES[n.tipo]}" stroke-width="${marc ? 4 : 2}" ${marc ? 'stroke-dasharray="7 4"' : ''}/>`);
+    const largo = marc ? 18 : 22;
+    let nom = n.nombre; if (nom.length > largo) nom = nom.slice(0, largo - 1) + '…';
+    t.push(`<text x="${x + 8}" y="${c.y + 17}" font-size="12" font-weight="700" fill="#26323d">${TIPOS[n.tipo].ico} ${esc(nom)}</text>`);
+    t.push(`<text x="${x + 8}" y="${c.y + 33}" font-size="10.5" fill="#455a64">${esc(descNodo(n))}</text>`);
+    if (n.tipo === 'toma' && r) {
+      const est = peorEstado(r.punto.map(v => estadoNivel(v, E.bib)));
+      const col = { verde: ['#dcf5dd', '#2e7d32'], ambar: ['#fff1c4', '#a35f00'], rojo: ['#ffdede', '#c62828'] }[est];
+      t.push(`<rect x="${x + 6}" y="${c.y + 40}" width="${W - 12}" height="17" rx="8" fill="${col[0]}"/>`);
+      t.push(`<text x="${c.cx}" y="${c.y + 52.5}" font-size="11" font-weight="700" text-anchor="middle" fill="${col[1]}">${esc(niveles2(r.punto))} dBµV</text>`);
+    } else if (r && r.punto) {
+      t.push(`<text x="${x + 8}" y="${c.y + 52}" font-size="10.5" fill="#78909c">${n.tipo === 'antena' ? 'sale' : 'entra'} ${esc(niveles2(r.punto))}</text>`);
+    }
+    if (marc) t.push(`<text x="${x + W - 6}" y="${c.y + 17}" font-size="14" text-anchor="end">⚠️</text>`);
+  }
+  t.push('</svg>');
+  return t.join('');
+}
+
+// --------- Pestaña Esquema ---------
+function campo(id, ruta, etiqueta, valor, extra) {
+  extra = extra || {};
+  return `<label class="campo ${extra.clase || ''}"><span>${etiqueta}</span><input type="text" inputmode="${extra.modo || 'decimal'}" data-n="${id}" data-campo="${ruta}" value="${esc(valor)}" placeholder="${esc(extra.ph || '')}"></label>`;
+}
+function selector(id, ruta, etiqueta, valor, opciones, estructura) {
+  return `<label class="campo"><span>${etiqueta}</span><select data-n="${id}" data-campo="${ruta}" ${estructura ? 'data-estructura="1"' : ''}>${opciones.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(valor) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+}
+function paramsHTML(n) {
+  const b = E.bib, F = inst().frec, id = n.id;
+  switch (n.tipo) {
+    case 'antena':
+      return campo(id, 'p.nivel.0', `Señal a ${F[0]} MHz (dBµV)`, n.p.nivel[0]) + campo(id, 'p.nivel.1', `Señal a ${F[1]} MHz (dBµV)`, n.p.nivel[1]) +
+        `<div class="nota" style="flex-basis:100%">Lo que da la antena, antes del cable de bajada. Lo que midas al final de la bajada va en «Diagnóstico», en la entrada de la pieza siguiente.</div>`;
+    case 'amplificador':
+      return selector(id, 'p.nsal', 'Salidas', n.p.salidas.length, [[1, '1'], [2, '2'], [3, '3'], [4, '4']], true) +
+        campo(id, 'p.regulador', 'Regulador: dB que se quitan', n.p.regulador) +
+        campo(id, 'p.maxSalida', 'Nivel máx. de salida (dBµV)', n.p.maxSalida) +
+        n.p.salidas.map((s, k) => `<div class="salida-amp">${campo(id, 'p.salidas.' + k + '.nombre', 'Nombre', s.nombre, { modo: 'text', clase: 'ancho' })}${campo(id, 'p.salidas.' + k + '.ganancia', 'Ganancia máx. (dB)', s.ganancia, { clase: 'corto' })}</div>`).join('');
+    case 'cable':
+      return campo(id, 'p.metros', 'Metros', n.p.metros, { clase: 'corto' }) +
+        selector(id, 'p.tipo', 'Tipo de cable', n.p.tipo, Object.entries(b.cables).map(([k, c]) => [k, c.nombre]), false);
+    case 'repartidor':
+      return selector(id, 'p.n', 'Salidas', n.p.n, [[2, '2'], [3, '3'], [4, '4']], true) +
+        campo(id, 'p.perdida', 'Pérdida por salida (dB)', n.p.perdida, { ph: 'biblioteca: ' + fmt(num(b.repartidor[num(n.p.n, 2)], 0)) });
+    case 'derivador': {
+      const t = b.derivador[num(n.p.n, 2)] || {};
+      return selector(id, 'p.n', 'Derivaciones', n.p.n, [[1, '1'], [2, '2'], [4, '4']], true) +
+        campo(id, 'p.paso', 'Pérdida de paso (dB)', n.p.paso, { ph: 'biblioteca: ' + fmt(num(t.paso, 0)) }) +
+        campo(id, 'p.deriv', 'Pérdida de derivación (dB)', n.p.deriv, { ph: 'biblioteca: ' + fmt(num(t.deriv, 0)) });
+    }
+    case 'toma':
+      return selector(id, 'p.clase', 'Clase', n.p.clase, [['final', 'Toma final'], ['paso', 'Toma de paso']], true) +
+        (n.p.clase === 'paso'
+          ? campo(id, 'p.deriv', 'Pérdida a la tele (dB)', n.p.deriv, { ph: 'biblioteca: ' + fmt(num(b.tomaPaso.deriv, 0)) }) +
+            campo(id, 'p.paso', 'Pérdida de paso (dB)', n.p.paso, { ph: 'biblioteca: ' + fmt(num(b.tomaPaso.paso, 0)) })
+          : campo(id, 'p.perdida', 'Pérdida (dB)', n.p.perdida, { ph: 'biblioteca: ' + fmt(num(b.tomaFinal, 0)) }));
+    case 'atenuador':
+      return campo(id, 'p.db', 'Pérdida (dB)', n.p.db, { clase: 'corto' });
+  }
+  return '';
+}
+function nivelNodoHTML(id, res) {
+  const r = res.nodos[id]; if (!r) return '';
+  const f = inst().frec;
+  const n = buscarNodo(inst().raiz, id).n;
+  if (n.tipo === 'toma') {
+    return 'En la tele: ' + r.punto.map((v, i) => `<span class="chip e-${estadoNivel(v, E.bib)}">${fmt(v)} dBµV · ${f[i]} MHz</span>`).join(' ');
+  }
+  if (n.tipo === 'antena') return `Sale: ${niveles2(r.punto)} dBµV (${f[0]} / ${f[1]} MHz)`;
+  let s = `Entra: ${niveles2(r.entrada)} dBµV`;
+  if (n.tipo === 'amplificador') s += ' · Sale: ' + r.salidas.map(x => niveles2(x)).join(' | ');
+  return s;
+}
+function cardHTML(n) {
+  const T = TIPOS[n.tipo];
+  const acc = n.tipo === 'antena' ? '' :
+    `<span class="acciones"><button class="mini" data-accion="delante" data-id="${n.id}" title="Meter una pieza justo antes">⤒ Antes</button><button class="mini" data-accion="quitar" data-id="${n.id}" title="Quitar">🗑️</button></span>`;
+  const params = paramsHTML(n);
+  return `<div class="nodo t-${n.tipo}" data-nodo="${n.id}">
+    <div class="cab"><span class="ico">${T.ico}</span><span class="tipo">${T.nombre}</span>
+      <input class="nom" type="text" data-n="${n.id}" data-campo="nombre" value="${esc(n.nombre)}" aria-label="Nombre">${acc}</div>
+    ${params ? `<div class="params">${params}</div>` : ''}
+    <div class="niv" data-niv="${n.id}"></div>
+    ${ramasHTML(n)}
+  </div>`;
+}
+function botonAnadir(padreId, k) {
+  return `<button class="anadir" data-accion="anadir" data-padre="${padreId}" data-k="${k}">＋ Añadir pieza aquí</button>`;
+}
+function ramasHTML(n) {
+  const ns = nSalidas(n);
+  if (ns < 2) return '';
+  let s = '<div class="ramas">';
+  for (let k = 0; k < ns; k++) {
+    s += `<div class="rama"><div class="etq">↳ ${esc(etiquetaSalida(n, k))}</div>${n.hijos[k] ? cadenaHTML(n.hijos[k]) : botonAnadir(n.id, k)}</div>`;
+  }
+  return s + '</div>';
+}
+function cadenaHTML(n) {
+  let s = cardHTML(n);
+  if (nSalidas(n) === 1) {
+    s += '<div class="conector"></div>';
+    if (n.tipo === 'toma') s += `<div class="nota" style="margin-left:8px">↳ ${esc(etiquetaSalida(n, 0))}</div>`;
+    s += n.hijos[0] ? cadenaHTML(n.hijos[0]) : botonAnadir(n.id, 0);
+  }
+  return s;
+}
+function textoEstadoToma(t) {
+  if (t.estado === 'verde') return '✅ Bien';
+  if (t.estado === 'ambar') return '⚠️ Al límite';
+  const alta = t.niveles.some(v => v > NORMA.max), baja = t.niveles.some(v => v < NORMA.min);
+  return alta && baja ? '❌ Fuera' : (alta ? '❌ Demasiada señal' : '❌ Poca señal');
+}
+function resumenHTML(res) {
+  const F = res.F;
+  const malas = res.tomas.filter(t => t.estado === 'rojo');
+  let s = '';
+  if (!res.tomas.length) s += '<div class="aviso azul">Aún no hay tomas. Añade piezas debajo de la antena hasta llegar a las tomas.</div>';
+  else if (!malas.length) s += `<div class="aviso verde">✅ Todas las tomas quedan entre ${NORMA.min} y ${NORMA.max} dBµV (TDT, RD 346/2011, Anexo I, 4.5).</div>`;
+  else s += `<div class="aviso rojo">❌ ${malas.length} toma${malas.length > 1 ? 's' : ''} fuera de ${NORMA.min}–${NORMA.max} dBµV.</div>`;
+  if (res.tomas.length) {
+    s += `<div class="tabla-scroll"><table><tr><th>Toma</th><th class="n">${F[0]} MHz</th><th class="n">${F[1]} MHz</th><th>Estado</th></tr>`;
+    for (const t of res.tomas) {
+      s += `<tr><td>📺 ${esc(t.nombre)}</td>${t.niveles.map((v, i) => `<td class="n"><span class="chip e-${t.estados[i]}">${fmt(v)}</span></td>`).join('')}<td>${textoEstadoToma(t)}</td></tr>`;
+    }
+    s += '</table></div>';
+  }
+  for (const a of res.avisos) s += `<div class="aviso ${a.tipo === 'saturacion' ? 'rojo' : 'ambar'}">${a.tipo === 'saturacion' ? '🔥' : '🔌'} ${esc(a.texto)}</div>`;
+  return s;
+}
+function vistaEsquema() {
+  const I = inst(), res = calcular(I, E.bib);
+  return `
+  <div class="caja"><h2>🏠 Datos de la instalación</h2>
+    <div class="rejilla">
+      ${campoInst('nombre', 'Nombre de la instalación', I.nombre, 'ancho')}
+      ${campoInst('cliente', 'Cliente', I.cliente, 'ancho')}
+      ${campoInst('direccion', 'Dirección', I.direccion, 'ancho')}
+      <label class="campo corto"><span>Fecha</span><input type="date" data-inst="fecha" value="${esc(I.fecha)}"></label>
+      ${campoInst('frec.0', 'Canal bajo (MHz)', I.frec[0], 'corto', 'decimal')}
+      ${campoInst('frec.1', 'Canal alto (MHz)', I.frec[1], 'corto', 'decimal')}
+    </div>
+    <div class="nota" style="margin-top:6px">Se calcula en dos frecuencias: el canal más bajo y el más alto de la TDT (470 y 694 MHz). Puedes poner los canales reales del múltiplex que más te importe.</div>
+  </div>
+  <div class="caja"><h2>📊 Señal en las tomas</h2><div id="resumen">${resumenHTML(res)}</div></div>
+  <div class="caja"><h2>🗺️ Dibujo</h2>
+    <div class="leyenda">${Object.entries(TIPOS).map(([k, t]) => `<span class="chip t-${k}" style="background:var(--cf);color:var(--c)">${t.ico} ${t.nombre}</span>`).join('')}</div>
+    <div class="svgcaja" id="dibujo">${svgEsquema(I, res)}</div></div>
+  <div class="caja"><h2>🧱 Piezas, de la antena a las tomas</h2>
+    <div class="nota" style="margin-bottom:8px">Toca un número para cambiarlo. «⤒ Antes» mete una pieza delante (por ejemplo, un cable entre el amplificador y el repartidor). Los campos de pérdida vacíos usan la pestaña «Pérdidas».</div>
+    ${cadenaHTML(I.raiz)}
+  </div>`;
+}
+function campoInst(ruta, etiqueta, valor, clase, modo) {
+  return `<label class="campo ${clase || ''}"><span>${etiqueta}</span><input type="text" inputmode="${modo || 'text'}" data-inst="${ruta}" value="${esc(valor)}"></label>`;
+}
+function refrescarNiveles() {
+  const I = inst(), res = calcular(I, E.bib);
+  document.querySelectorAll('[data-niv]').forEach(el => { el.innerHTML = nivelNodoHTML(el.dataset.niv, res); });
+  const r = document.getElementById('resumen'); if (r) r.innerHTML = resumenHTML(res);
+  const d = document.getElementById('dibujo'); if (d) d.innerHTML = svgEsquema(I, res);
+  document.querySelectorAll('.rama>.etq').forEach(el => {
+    const nodo = el.closest('.nodo'); if (!nodo) return;
+    const n = buscarNodo(I.raiz, nodo.dataset.nodo); if (!n) return;
+    const idx = [...el.parentNode.parentNode.children].indexOf(el.parentNode);
+    if (idx >= 0 && idx < nSalidas(n.n)) el.textContent = '↳ ' + etiquetaSalida(n.n, idx);
+  });
+}
+
+// --------- Pestaña Diagnóstico ---------
+function etiquetaPunto(n) {
+  if (n.tipo === 'antena') return 'Salida de la antena';
+  if (n.tipo === 'toma') return 'En la toma (lo que recibe la tele)';
+  return 'Entrada de esta pieza';
+}
+function vistaDiagnostico() {
+  const I = inst(), res = calcular(I, E.bib), F = res.F;
+  I.medidas = I.medidas || {};
+  let filas = '';
+  recorrer(I.raiz, (n, padre, k, prof) => {
+    if (n.tipo === 'carga') return;
+    const r = res.nodos[n.id], m = I.medidas[n.id] || { v: ['', ''], mer: '' };
+    const inp = (i) => `<input type="text" inputmode="decimal" data-med="${n.id}" data-i="${i}" value="${esc(m.v ? m.v[i] : '')}" placeholder="${fmt(r.punto[i])}">`;
+    filas += `<tr data-fila="${n.id}"><td style="padding-left:${6 + prof * 10}px"><span class="chip t-${n.tipo}" style="background:var(--cf);color:var(--c)">${TIPOS[n.tipo].ico}</span> <b>${esc(n.nombre)}</b><div class="nota">${etiquetaPunto(n)}</div></td>
+      <td class="n">${niveles2(r.punto)}</td>
+      <td class="medir n">${inp(0)}</td><td class="medir n">${inp(1)}</td>
+      <td class="medir n">${n.tipo === 'toma' ? `<input type="text" inputmode="decimal" data-med="${n.id}" data-i="mer" value="${esc(m.mer || '')}" placeholder="MER">` : ''}</td></tr>`;
+  });
+  return `
+  <div class="caja"><h2>🩺 Modo diagnóstico</h2>
+    <div class="nota">Mete en dBµV lo que mide el medidor de campo, en las tomas y en los puntos que hayas abierto (por ejemplo, la entrada del amplificador con la bajada de antena). No hace falta rellenarlo todo: cuantos más puntos, más fino. La herramienta prueba «a esta pieza le faltan X dB» en cada sitio y se queda con lo que mejor explica lo medido. Acepta hasta ±${fmt(num(E.bib.toleranciaDiag, 3), 0)} dB de error de medida.</div>
+    <div class="nota" style="margin-top:4px">El % de intensidad de la tele no es dBµV: cada marca lo calcula a su manera. Para esto hace falta medidor de campo.</div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button data-accion="limpiarMedidas">🧽 Borrar las medidas</button><button data-accion="copiarCalculo">📋 Poner lo calculado como medido</button></div>
+  </div>
+  <div class="caja"><h2>📏 Medidas (dBµV)</h2>
+    <div class="tabla-scroll"><table>
+      <tr><th>Punto</th><th class="n">Calculado<br>${F[0]} / ${F[1]}</th><th class="n">Medido<br>${F[0]} MHz</th><th class="n">Medido<br>${F[1]} MHz</th><th class="n">MER<br>(dB)</th></tr>
+      ${filas}
+    </table></div>
+  </div>
+  <div class="caja"><h2>🔎 Resultado</h2><div id="diagRes"></div></div>
+  <div class="caja"><h2>🗺️ Dónde mirar</h2><div class="svgcaja" id="diagDibujo"></div></div>`;
+}
+function diagnosticoHTML(I, dg, paraInforme) {
+  const F = dg.F;
+  if (dg.estado === 'sin-datos') return '<div class="aviso azul">Mete al menos una medida para buscar la avería.</div>';
+  let s = '';
+  if (dg.estado === 'ok') s += `<div class="aviso verde">✅ Todo cuadra: lo medido coincide con lo calculado (±${fmt(dg.tol, 0)} dB). No se ve ninguna pieza averiada.</div>`;
+  if (dg.estado === 'disperso') s += `<div class="aviso ambar">🤔 Las diferencias no cuadran con una sola pieza averiada. Revisa los datos (metros, ganancias, nivel de antena) o mide más puntos.</div>`;
+  dg.pasos.forEach((p, i) => {
+    const titulo = dg.pasos.length > 1 ? (i === 0 ? 'Avería principal' : 'Otra avería') : 'Avería probable';
+    const cant = p.x >= 0 ? `faltan unos ${fmt(p.xF[0])} dB a ${F[0]} MHz y ${fmt(p.xF[1])} dB a ${F[1]} MHz` : `sobran unos ${fmt(-p.xF[0])} dB`;
+    s += `<div class="paso"><h3>⚠️ ${titulo}: ${cant}</h3>`;
+    if (p.piezas.length === 1) s += `<div>${esc(p.piezas[0].texto)}</div>`;
+    else {
+      s += `<div>Con estas medidas no se puede saber cuál de estas es. Las ${p.piezas.length} explican lo medido igual de bien:</div><ul>${p.piezas.map(z => `<li>${esc(z.texto)}</li>`).join('')}</ul>`;
+      if (!paraInforme) s += `<div class="nota">Para saber cuál es, mide en la entrada de cada una, de arriba abajo. La avería está justo antes del primer punto donde lo medido baje de lo calculado.</div>`;
+    }
+    s += '</div>';
+  });
+  if (dg.estado === 'averia-parcial') s += `<div class="aviso ambar">Aun así quedan diferencias de hasta ${fmt(dg.maxResto)} dB sin explicar: puede haber otra avería pequeña o algún dato mal puesto.</div>`;
+  const filas = dg.datos.map(d => {
+    const n = buscarNodo(I.raiz, d.id).n;
+    const dif = d.medido - d.calculado;
+    const cls = Math.abs(dif) <= dg.tol ? 'e-verde' : (Math.abs(dif) <= 2 * dg.tol ? 'e-ambar' : 'e-rojo');
+    return `<tr><td>${TIPOS[n.tipo].ico} ${esc(n.nombre)}</td><td class="n">${F[d.i]}</td><td class="n">${fmt(d.calculado)}</td><td class="n">${fmt(d.medido)}</td><td class="n"><span class="chip ${cls}">${fmt(dif).startsWith('−') || fmt(dif) === '0,0' ? '' : '+'}${fmt(dif)}</span></td><td class="n">${fmt(d.resto)}</td></tr>`;
+  }).join('');
+  s += `<h3>Medido frente a calculado</h3><div class="tabla-scroll"><table><tr><th>Punto</th><th class="n">MHz</th><th class="n">Calculado</th><th class="n">Medido</th><th class="n">Diferencia</th><th class="n">Sin explicar</th></tr>${filas}</table></div>
+  <div class="nota">«Sin explicar» es lo que queda después de contar las averías de arriba.</div>`;
+  const mers = [];
+  recorrer(I.raiz, n => { const m = I.medidas && I.medidas[n.id]; if (n.tipo === 'toma' && m && Number.isFinite(num(m.mer, NaN))) mers.push({ n, mer: num(m.mer, 0) }); });
+  mers.forEach(({ n, mer }) => {
+    const cls = mer < NORMA.merMin ? 'rojo' : (mer < NORMA.merAconsejado ? 'ambar' : 'verde');
+    s += `<div class="aviso ${cls}">MER en ${esc(n.nombre)}: ${fmt(mer)} dB. ${mer < NORMA.merMin ? `No cumple: hacen falta ${NORMA.merMin} dB o más.` : (mer < NORMA.merAconsejado ? `Cumple el mínimo (${NORMA.merMin} dB), pero se aconsejan ${NORMA.merAconsejado} dB.` : 'Bien.')}</div>`;
+  });
+  return s;
+}
+function refrescarDiagnostico() {
+  const I = inst(), dg = diagnosticar(I, E.bib), res = calcular(I, E.bib);
+  const marc = new Set(); dg.pasos.forEach(p => p.piezas.forEach(z => marc.add(z.id)));
+  const a = document.getElementById('diagRes'); if (a) a.innerHTML = diagnosticoHTML(I, dg, false);
+  const b = document.getElementById('diagDibujo'); if (b) b.innerHTML = svgEsquema(I, res, marc);
+}
+
+// --------- Pestaña Pérdidas (biblioteca) ---------
+function campoBib(ruta, valor, ancho) {
+  return `<input type="text" inputmode="decimal" data-bib="${ruta}" value="${esc(valor)}" style="width:${ancho || 74}px;font-size:1rem;padding:6px;border:1px solid #cfd8dc;border-radius:7px;text-align:right">`;
+}
+function vistaBiblioteca() {
+  const b = E.bib, F = b.frecuencias;
+  let cab = Object.entries(b.cables).map(([k, c]) => `<tr><td><input type="text" data-bib="cables.${k}.nombre" value="${esc(c.nombre)}" style="width:100%;min-width:180px;font-size:1rem;padding:6px;border:1px solid #cfd8dc;border-radius:7px"></td>${c.db.map((v, i) => `<td class="n">${campoBib('cables.' + k + '.db.' + i, v)}</td>`).join('')}<td><button class="mini" data-accion="borrarCable" data-k="${k}">🗑️</button></td></tr>`).join('');
+  return `
+  <div class="caja"><h2>📚 Pérdidas típicas</h2>
+    <div class="nota">Son valores orientativos de catálogo. Cámbialos por los de la hoja del fabricante de lo que vayas a montar. Si en una pieza dejas la pérdida vacía, se usa la de aquí. Se guardan en este aparato y valen para todas las instalaciones.</div>
+    <div style="margin-top:8px"><button data-accion="restaurarBib">↩️ Volver a los valores típicos</button></div>
+  </div>
+  <div class="caja t-cable"><h2>〰️ Cable: pérdida en dB por metro</h2>
+    <div class="tabla-scroll"><table><tr><th>Cable</th>${F.map(f => `<th class="n">${f} MHz</th>`).join('')}<th></th></tr>${cab}</table></div>
+    <div class="nota">Entre dos frecuencias se reparte en línea recta. La pérdida crece con la frecuencia: por eso los canales altos llegan más flojos.</div>
+    <div style="margin-top:6px"><button data-accion="nuevoCable">➕ Otro cable</button></div>
+  </div>
+  <div class="caja t-repartidor"><h2>🔀 Repartidor: pérdida por salida (dB)</h2>
+    <table><tr>${[2, 3, 4].map(k => `<th class="n">${k} salidas</th>`).join('')}</tr><tr>${[2, 3, 4].map(k => `<td class="n">${campoBib('repartidor.' + k, b.repartidor[k])}</td>`).join('')}</tr></table>
+  </div>
+  <div class="caja t-derivador"><h2>🌿 Derivador (dB)</h2>
+    <table><tr><th>Derivaciones</th><th class="n">Paso</th><th class="n">Derivación</th></tr>
+    ${[1, 2, 4].map(k => `<tr><td>${k}</td><td class="n">${campoBib('derivador.' + k + '.paso', b.derivador[k].paso)}</td><td class="n">${campoBib('derivador.' + k + '.deriv', b.derivador[k].deriv)}</td></tr>`).join('')}</table>
+  </div>
+  <div class="caja t-toma"><h2>📺 Tomas (dB)</h2>
+    <table><tr><th>Toma</th><th class="n">A la tele</th><th class="n">Paso</th></tr>
+    <tr><td>De paso</td><td class="n">${campoBib('tomaPaso.deriv', b.tomaPaso.deriv)}</td><td class="n">${campoBib('tomaPaso.paso', b.tomaPaso.paso)}</td></tr>
+    <tr><td>Final</td><td class="n">${campoBib('tomaFinal', b.tomaFinal)}</td><td class="n">—</td></tr></table>
+  </div>
+  <div class="caja"><h2>🎚️ Márgenes</h2>
+    <table><tr><td>Ámbar a menos de estos dB de un límite (47 o 70)</td><td class="n">${campoBib('margenAviso', b.margenAviso)}</td></tr>
+    <tr><td>Diagnóstico: error de medida aceptado (± dB)</td><td class="n">${campoBib('toleranciaDiag', b.toleranciaDiag)}</td></tr></table>
+  </div>
+  <div class="caja"><h2>💾 Copia de seguridad</h2>
+    <div class="nota">Todo se guarda solo en este navegador. Para pasarlo a otro aparato, descarga la copia y cárgala allí.</div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button data-accion="exportar">⬇️ Descargar copia</button><label class="campo" style="flex:0 1 auto"><span>Cargar una copia</span><input type="file" id="importar" accept=".json,application/json"></label></div>
+  </div>`;
+}
+
+// --------- Informe ---------
+function informeHTML() {
+  const I = inst(), res = calcular(I, E.bib), dg = diagnosticar(I, E.bib), F = res.F;
+  const marc = new Set(); dg.pasos.forEach(p => p.piezas.forEach(z => marc.add(z.id)));
+  const fecha = I.fecha ? I.fecha.split('-').reverse().join('/') : '';
+  const malas = res.tomas.filter(t => t.estado === 'rojo');
+  const med = id => (I.medidas && I.medidas[id]) || null;
+  const hayMedidas = dg.datos.length > 0;
+  let filas = res.tomas.map(t => {
+    const m = med(t.id);
+    const mv = m && m.v ? m.v.map(v => num(v, NaN)) : [NaN, NaN];
+    const mer = m ? num(m.mer, NaN) : NaN;
+    const estM = mv.filter(Number.isFinite).map(v => estadoNivel(v, E.bib));
+    return `<tr><td>📺 ${esc(t.nombre)}</td>${t.niveles.map((v, i) => `<td class="n"><span class="chip e-${t.estados[i]}">${fmt(v)}</span></td>`).join('')}
+      ${hayMedidas ? mv.map(v => `<td class="n">${Number.isFinite(v) ? `<span class="chip e-${estadoNivel(v, E.bib)}">${fmt(v)}</span>` : '—'}</td>`).join('') + `<td class="n">${Number.isFinite(mer) ? fmt(mer) : '—'}</td>` : ''}
+      <td>${(estM.length ? peorEstado(estM) : t.estado) === 'rojo' ? '❌ No cumple' : '✅ Cumple'}</td></tr>`;
+  }).join('');
+  const b = E.bib;
+  // Si una toma tiene medida, manda lo medido.
+  const veredicto = res.tomas.map(t => {
+    const m = med(t.id);
+    const mv = m && m.v ? m.v.map(v => num(v, NaN)).filter(Number.isFinite) : [];
+    return mv.length ? { medida: true, mal: mv.some(v => estadoNivel(v, E.bib) === 'rojo') } : { medida: false, mal: t.estado === 'rojo' };
+  });
+  const nMal = veredicto.filter(v => v.mal).length, nMed = veredicto.filter(v => v.medida).length;
+  let resumen;
+  if (!res.tomas.length) resumen = 'Sin tomas.';
+  else if (!nMal) resumen = `Todas las tomas (${res.tomas.length}) quedan dentro del margen de ${NORMA.min} a ${NORMA.max} dBµV${nMed ? ' (con lo medido donde hay medida, y con el cálculo en el resto)' : ' según el cálculo'}.`;
+  else resumen = `${nMal} de ${res.tomas.length} tomas quedan fuera del margen de ${NORMA.min} a ${NORMA.max} dBµV${nMed ? ' (con lo medido donde hay medida, y con el cálculo en el resto)' : ' según el cálculo'}.`;
+  return `<div class="hoja">
+    <h1>📡 Informe de la instalación de antena (TDT)</h1><div class="franja"></div>
+    <div class="datos">
+      <div><b>Cliente:</b> ${esc(I.cliente) || '—'}</div>
+      <div><b>Dirección:</b> ${esc(I.direccion) || '—'}</div>
+      <div><b>Instalación:</b> ${esc(I.nombre)}</div>
+      <div><b>Fecha:</b> ${esc(fecha)}</div>
+      <div><b>Instalador:</b> ${esc(E.instalador) || '—'}</div>
+    </div>
+    <h2>Esquema</h2>
+    <div>${svgEsquema(I, res, marc)}</div>
+    <h2>Señal en las tomas (dBµV)</h2>
+    <div class="tabla-scroll"><table><tr><th>Toma</th><th class="n">Calc. ${F[0]} MHz</th><th class="n">Calc. ${F[1]} MHz</th>${hayMedidas ? `<th class="n">Medido ${F[0]}</th><th class="n">Medido ${F[1]}</th><th class="n">MER (dB)</th>` : ''}<th>Normativa</th></tr>${filas}</table></div>
+    <div class="aviso ${nMal ? 'rojo' : 'verde'}" style="margin-top:8px">${resumen}</div>
+    ${res.avisos.map(a => `<div class="aviso ambar">${esc(a.texto)}</div>`).join('')}
+    ${hayMedidas ? `<h2>Diagnóstico</h2>${diagnosticoHTML(I, dg, true)}` : ''}
+    ${I.notas ? `<h2>Observaciones</h2><div style="white-space:pre-wrap">${esc(I.notas)}</div>` : ''}
+    <h2>Referencia</h2>
+    <div class="nota">Márgenes: ${esc(NORMA.fuente)} En la toma de usuario, la TDT (COFDM-TV) tiene que llegar con un nivel de ${NORMA.min} a ${NORMA.max} dBµV, un MER de ${NORMA.merMin} dB o más (se aconsejan ${NORMA.merAconsejado} dB) y una C/N de ${NORMA.cnMin} dB o más.
+    Los niveles calculados salen de la señal de antena y de las pérdidas de catálogo: cable ${Object.values(b.cables).map(c => `${c.corto} ${fmt(num(c.db[0], 0), 2)}–${fmt(num(c.db[1], 0), 2)} dB/m`).join(', ')}; repartidor de 2 salidas ${fmt(num(b.repartidor[2], 0))} dB, de 3 salidas ${fmt(num(b.repartidor[3], 0))} dB; toma final ${fmt(num(b.tomaFinal, 0))} dB. Lo que vale es la medida con medidor de campo.</div>
+    <div class="firma"><div>Firma del instalador</div><div>Conforme, el cliente</div></div>
+  </div>`;
+}
+function vistaInforme() {
+  const I = inst();
+  return `<div class="caja"><h2>🖨️ Informe para el cliente</h2>
+    <div class="rejilla">
+      <label class="campo ancho"><span>Instalador (se guarda para todos los informes)</span><input type="text" data-global="instalador" value="${esc(E.instalador || '')}"></label>
+      <label class="campo" style="flex-basis:100%"><span>Observaciones</span><textarea data-inst="notas">${esc(I.notas || '')}</textarea></label>
+    </div>
+    <div style="margin-top:8px"><button class="verde" data-accion="imprimir">🖨️ Imprimir o guardar en PDF</button></div>
+    <div class="nota" style="margin-top:4px">En el móvil: «Compartir → Imprimir» o el menú del navegador → «Imprimir» → «Guardar como PDF».</div>
+  </div><div id="vistaInforme">${informeHTML()}</div>`;
+}
+
+// --------- Pestaña Normativa ---------
+function vistaAyuda() {
+  return `<div class="caja"><h2>📜 Qué dice la normativa (TDT en la toma)</h2>
+    <table>
+      <tr><td>Nivel de señal COFDM-TV (TDT)</td><td class="n"><b>${NORMA.min} – ${NORMA.max} dBµV</b></td></tr>
+      <tr><td>MER COFDM-TV en la toma</td><td class="n"><b>≥ ${NORMA.merMin} dB</b> (aconsejado ${NORMA.merAconsejado})</td></tr>
+      <tr><td>MER DVB-T2 (256QAM) en la toma</td><td class="n"><b>≥ 22 dB</b> (aconsejado 23)</td></tr>
+      <tr><td>Relación portadora/ruido C/N COFDM-TV</td><td class="n"><b>≥ ${NORMA.cnMin} dB</b></td></tr>
+      <tr><td>BER COFDM-TV (antes de Reed-Solomon)</td><td class="n"><b>9×10⁻⁵</b></td></tr>
+      <tr><td>Nivel máximo de salida de cabecera, señal digital (apartado 4.3)</td><td class="n"><b>${NORMA.maxSalidaDigital} dBµV</b></td></tr>
+    </table>
+    <p class="nota">Fuente: ${esc(NORMA.fuente)} Comprobado en el BOE el 23-12-2026: <a href="${NORMA.url}" target="_blank" rel="noopener">${NORMA.url}</a>. El nivel se refiere a la potencia en todo el ancho del canal. Según el apartado 4.1.6, estos parámetros de TDT solo son exigibles si el MER de la señal que llega a la antena es mayor de 23 dB. La nueva redacción del RD 958/2026 entra en vigor el 6-2-2027 y no cambia ninguna de estas cifras de TDT.</p>
+  </div>
+  <div class="caja"><h2>🧮 Cómo calcula</h2>
+    <p>Señal en la toma = señal de la antena − pérdidas de cada cable (metros × dB/m a esa frecuencia) + ganancia del amplificador (menos lo que quita el regulador) − pérdida de repartidores, derivadores y toma.</p>
+    <p>Colores: <span class="chip e-verde">verde</span> dentro y con margen; <span class="chip e-ambar">ámbar</span> dentro, pero a menos de ${fmt(num(E.bib.margenAviso, 3), 0)} dB de 47 o de 70; <span class="chip e-rojo">rojo</span> fuera de 47–70.</p>
+    <h3>Diagnóstico</h3>
+    <p>Para cada pieza prueba esto: «aquí se pierden X dB de más». Calcula el X que mejor encaja con lo medido y se queda con la pieza que más diferencia explica. Si queda otra diferencia grande, busca una segunda avería. Distingue:</p>
+    <ul>
+      <li><b>Amplificador débil:</b> faltan los mismos dB en todas las tomas que cuelgan de él, pero su entrada está bien.</li>
+      <li><b>Repartidor malo:</b> fallan solo las tomas que salen de él (todas sus salidas, o una sola si es esa salida o su conector).</li>
+      <li><b>Cable dañado:</b> falla lo que hay detrás de ese cable. Si pierde más en el canal alto que en el bajo, el cable está aplastado o mojado. Si pierde lo mismo en los dos, es un conector o la malla.</li>
+    </ul>
+    <p class="nota">Cuando dos piezas explican lo medido igual de bien, salen las dos: mide en la entrada de cada una para separarlas.</p>
+  </div>`;
+}
+
+// --------- Menú de piezas ---------
+function abrirMenu(titulo, tipos, alElegir) {
+  const p = document.getElementById('menuPanel');
+  p.innerHTML = `<b>${esc(titulo)}</b><div class="opc">${tipos.map(t => `<button class="t-${t}" data-tipo="${t}">${TIPOS[t].ico} ${TIPOS[t].nombre}<small>${TIPOS[t].desc}</small></button>`).join('')}</div><button data-cerrar="1" style="width:100%">Cancelar</button>`;
+  const m = document.getElementById('menu');
+  m.classList.add('abierto');
+  m.onclick = ev => {
+    const b = ev.target.closest('button');
+    if (ev.target === m || (b && b.dataset.cerrar)) { m.classList.remove('abierto'); return; }
+    if (b && b.dataset.tipo) { m.classList.remove('abierto'); alElegir(b.dataset.tipo); }
+  };
+}
+
+// --------- Pintar ---------
+function pintar() {
+  const sel = document.getElementById('selInst');
+  sel.innerHTML = E.instalaciones.map(i => `<option value="${i.id}" ${i.id === E.actual ? 'selected' : ''}>${esc(i.nombre)}</option>`).join('');
+  document.querySelectorAll('#pestanas button').forEach(b => b.classList.toggle('activa', b.dataset.pestana === pestana));
+  const v = document.getElementById('vista');
+  const vistas = { esquema: vistaEsquema, diagnostico: vistaDiagnostico, biblioteca: vistaBiblioteca, informe: vistaInforme, ayuda: vistaAyuda };
+  v.innerHTML = vistas[pestana]();
+  if (pestana === 'esquema') refrescarNiveles();
+  if (pestana === 'diagnostico') refrescarDiagnostico();
+}
+
+// --------- Cambios ---------
+function ponerRuta(obj, ruta, valor) {
+  const partes = ruta.split('.');
+  let o = obj;
+  for (let i = 0; i < partes.length - 1; i++) o = o[partes[i]];
+  o[partes[partes.length - 1]] = valor;
+}
+function cambiarEstructura(n, ruta, valor) {
+  const viejo = { salidas: clonar(n.p.salidas || []), hijos: n.hijos.slice(), p: clonar(n.p) };
+  if (ruta === 'p.nsal') {
+    const k = num(valor, 1);
+    while (n.p.salidas.length < k) n.p.salidas.push({ nombre: 'Salida ' + (n.p.salidas.length + 1), ganancia: n.p.salidas[n.p.salidas.length - 1].ganancia });
+    n.p.salidas.length = k;
+  } else ponerRuta(n, ruta, ruta === 'p.n' ? num(valor, 2) : valor);
+  const ns = nSalidas(n);
+  const perderia = n.hijos.slice(ns).some(Boolean);
+  if (perderia && !confirm('Con menos salidas se quitará lo que cuelga de las últimas. ¿Seguir?')) {
+    n.p = viejo.p; n.hijos = viejo.hijos; pintar(); return;
+  }
+  while (n.hijos.length < ns) n.hijos.push(null);
+  n.hijos.length = ns;
+  guardar(); pintar();
+}
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  const I = inst();
+  if (el.dataset.campo && !el.dataset.estructura) {
+    const f = buscarNodo(I.raiz, el.dataset.n); if (!f) return;
+    ponerRuta(f.n, el.dataset.campo, el.value);
+    guardar(); refrescarNiveles();
+  } else if (el.dataset.inst) {
+    ponerRuta(I, el.dataset.inst, el.value);
+    if (el.dataset.inst === 'nombre') { const o = document.querySelector(`#selInst option[value="${I.id}"]`); if (o) o.textContent = el.value; }
+    guardar();
+    if (pestana === 'esquema') refrescarNiveles();
+    if (pestana === 'informe') document.getElementById('vistaInforme').innerHTML = informeHTML();
+  } else if (el.dataset.med) {
+    I.medidas = I.medidas || {};
+    const m = I.medidas[el.dataset.med] = I.medidas[el.dataset.med] || { v: ['', ''], mer: '' };
+    if (el.dataset.i === 'mer') m.mer = el.value; else m.v[num(el.dataset.i, 0)] = el.value;
+    guardar(); refrescarDiagnostico();
+  } else if (el.dataset.bib) {
+    ponerRuta(E.bib, el.dataset.bib, el.value);
+    guardar();
+  } else if (el.dataset.global) {
+    E[el.dataset.global] = el.value; guardar();
+    if (pestana === 'informe') document.getElementById('vistaInforme').innerHTML = informeHTML();
+  }
+});
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if (el.id === 'selInst') { E.actual = el.value; guardar(); pintar(); return; }
+  if (el.id === 'importar' && el.files[0]) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!d.instalaciones) throw new Error('no');
+        if (confirm('¿Cambiar todo lo de este aparato por la copia? Lo que hay ahora se pierde.')) { E = d; E.bib = Object.assign(bibliotecaTipica(), E.bib || {}); guardar(); pintar(); }
+      } catch (er) { alert('Ese archivo no es una copia de esta calculadora.'); }
+    };
+    r.readAsText(el.files[0]);
+    return;
+  }
+  if (el.dataset.campo && el.dataset.estructura) {
+    const f = buscarNodo(inst().raiz, el.dataset.n); if (f) cambiarEstructura(f.n, el.dataset.campo, el.value);
+    return;
+  }
+  if (el.dataset.campo && el.tagName === 'SELECT') { // tipo de cable: el texto de la etiqueta cambia
+    refrescarNiveles();
+  }
+  if (el.dataset.inst && el.dataset.inst.startsWith('frec') && pestana === 'esquema') pintar();
+  if (el.dataset.bib && pestana === 'biblioteca') { /* nada más que guardar */ }
+});
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.pestana) { pestana = b.dataset.pestana; pintar(); window.scrollTo(0, 0); return; }
+  const a = b.dataset.accion; if (!a) return;
+  const I = inst();
+  if (a === 'anadir') {
+    const f = buscarNodo(I.raiz, b.dataset.padre);
+    abrirMenu('¿Qué pieza va aquí?', ['cable', 'amplificador', 'repartidor', 'derivador', 'toma', 'atenuador', 'carga'], tipo => {
+      f.n.hijos[num(b.dataset.k, 0)] = nuevoNodo(tipo); guardar(); pintar();
+    });
+  } else if (a === 'delante') {
+    const f = buscarNodo(I.raiz, b.dataset.id);
+    abrirMenu('¿Qué pieza va justo antes?', ['cable', 'amplificador', 'repartidor', 'derivador', 'toma', 'atenuador'], tipo => {
+      const nuevo = nuevoNodo(tipo);
+      if (tipo === 'toma') { nuevo.p.clase = 'paso'; nuevo.hijos = [null]; }
+      nuevo.hijos[0] = f.n; f.padre.hijos[f.k] = nuevo; guardar(); pintar();
+    });
+  } else if (a === 'quitar') {
+    const f = buscarNodo(I.raiz, b.dataset.id);
+    const vivos = f.n.hijos.filter(Boolean);
+    if (!vivos.length) { if (!confirm(`¿Quitar «${f.n.nombre}»?`)) return; f.padre.hijos[f.k] = null; }
+    else if (vivos.length === 1 && confirm(`¿Quitar solo «${f.n.nombre}» y unir lo que cuelga de ella al sitio donde estaba?`)) f.padre.hijos[f.k] = vivos[0];
+    else if (confirm(`¿Quitar «${f.n.nombre}» y TODO lo que cuelga de ella?`)) f.padre.hijos[f.k] = null;
+    else return;
+    guardar(); pintar();
+  } else if (a === 'nueva') {
+    const n = instalacionVacia(); E.instalaciones.push(n); E.actual = n.id; pestana = 'esquema'; guardar(); pintar();
+  } else if (a === 'duplicar') {
+    const c = clonar(I); c.id = nid(); c.nombre += ' (copia)'; E.instalaciones.push(c); E.actual = c.id; guardar(); pintar();
+  } else if (a === 'borrarInst') {
+    if (!confirm(`¿Borrar la instalación «${I.nombre}»? No se puede deshacer.`)) return;
+    E.instalaciones = E.instalaciones.filter(i => i !== I);
+    if (!E.instalaciones.length) E.instalaciones.push(instalacionVacia());
+    E.actual = E.instalaciones[0].id; guardar(); pintar();
+  } else if (a === 'ejemplos') {
+    const x = ejemploClientaAntiguo(), y = ejemploClientaNuevo();
+    E.instalaciones.push(x, y); E.actual = x.id; guardar(); pintar();
+    alert('Añadidos los dos ejemplos de la clienta: el montaje antiguo (con medidas de ejemplo para el diagnóstico) y el nuevo con el Televés 552220.');
+  } else if (a === 'limpiarMedidas') {
+    if (confirm('¿Borrar todas las medidas de esta instalación?')) { I.medidas = {}; guardar(); pintar(); }
+  } else if (a === 'copiarCalculo') {
+    const res = calcular(I, E.bib); I.medidas = I.medidas || {};
+    recorrer(I.raiz, n => { if (n.tipo === 'toma') I.medidas[n.id] = { v: res.nodos[n.id].punto.map(v => fmt(v)), mer: (I.medidas[n.id] || {}).mer || '' }; });
+    guardar(); pintar();
+  } else if (a === 'restaurarBib') {
+    if (confirm('¿Volver a las pérdidas típicas? Se pierden tus cambios en esta pestaña.')) { E.bib = bibliotecaTipica(); guardar(); pintar(); }
+  } else if (a === 'nuevoCable') {
+    const k = 'c' + Date.now().toString(36);
+    E.bib.cables[k] = { nombre: 'Cable nuevo', corto: 'nuevo', db: [0.15, 0.18, 0.2] }; guardar(); pintar();
+  } else if (a === 'borrarCable') {
+    if (Object.keys(E.bib.cables).length <= 1) { alert('Tiene que quedar al menos un cable.'); return; }
+    let usado = false; E.instalaciones.forEach(i => recorrer(i.raiz, n => { if (n.tipo === 'cable' && n.p.tipo === b.dataset.k) usado = true; }));
+    if (usado) { alert('Ese cable se usa en alguna instalación. Cámbialo allí primero.'); return; }
+    delete E.bib.cables[b.dataset.k]; guardar(); pintar();
+  } else if (a === 'exportar') {
+    const blob = new Blob([JSON.stringify(E, null, 1)], { type: 'application/json' });
+    const u = URL.createObjectURL(blob), l = document.createElement('a');
+    l.href = u; l.download = 'calculadora-antena-' + hoy() + '.json'; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 2000);
+  } else if (a === 'imprimir') {
+    document.getElementById('hoja-impresion').innerHTML = informeHTML();
+    window.print();
+  }
+});
+window.addEventListener('beforeprint', () => { document.getElementById('hoja-impresion').innerHTML = informeHTML(); });
+
+E = cargar();
+pintar();
+</script>
+</body>
+</html>
